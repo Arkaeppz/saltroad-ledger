@@ -72,10 +72,10 @@ Headless logic proof from any directory: `node main.ts` (exit 0).
 
 ## Screenshots
 
-1. `screenshots/1-cover.jpg` — title over the living archipelago, law and dilemma
-2. `screenshots/2-play.jpg` — riding an open causeway, HUD and minimap live
-3. `screenshots/4-sluice.jpg` — the choice: open Velmara's road, name who drowns
-4. `screenshots/5-win.jpg` — quest complete, the tide ledger and grade
+1. `screenshots/1-cover.jpg` — title strip over the full archipelago vista, law and dilemma
+2. `screenshots/2-play.jpg` — galloping an open causeway toward Tarnis, slim HUD and minimap live
+3. `screenshots/4-sluice.jpg` — route chart (6 open, 6 drowned) beside the priced choice of who drowns
+4. `screenshots/5-win.jpg` — the Festival of Six Roads, ledger grade beside the scene
 
 ## License
 

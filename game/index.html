@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DROWNLEDGER — 1 road opened = 1 road drowned</title>
-<link rel="stylesheet" href="styles.css?v=5">
+<link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
 <div id="stage">
@@ -35,21 +35,27 @@
 
   <!-- bottom-right: minimap -->
   <section id="minimap-wrap" class="card hud hidden">
-    <canvas id="minimap" width="252" height="190"></canvas>
-    <div id="minimap-label">DROWNLEDGER CHART · M = FULL MAP</div>
+    <canvas id="minimap" width="208" height="156"></canvas>
+    <div id="minimap-label">CHART · M = FULL MAP</div>
   </section>
 
   <!-- centre prompt -->
   <div id="prompt"></div>
   <div id="toast"></div>
 
-  <!-- dilemma: choose which road drowns -->
-  <section id="dilemma" class="card hidden">
-    <div id="dilemma-law">1 ROAD OPENED = 1 ROAD DROWNED</div>
-    <div id="dilemma-title">Open the causeway to VELMARA?</div>
-    <div id="dilemma-gain">GAIN · fever medicine arrives · 42 villagers reconnected</div>
-    <div id="dilemma-options"></div>
-    <div id="dilemma-foot">Press 1–6 or click a road to drown it · ESC keeps every road as it is</div>
+  <!-- dilemma: the route chart beside the priced choice of who drowns -->
+  <section id="dilemma" class="hidden">
+    <div id="dilemma-map-wrap">
+      <canvas id="dilemma-map" width="712" height="468"></canvas>
+      <div id="dilemma-map-foot">AMBER = OPEN ROAD · DASHED = DROWNED · 6 OF 12, ALWAYS</div>
+    </div>
+    <div id="dilemma-side" class="card">
+      <div id="dilemma-law">1 ROAD OPENED = 1 ROAD DROWNED</div>
+      <div id="dilemma-title">Open PELLWICK — VELMARA?</div>
+      <div id="dilemma-gain">GAIN · VELMARA + BRINEHOLM back · 75 villagers</div>
+      <div id="dilemma-options"></div>
+      <div id="dilemma-foot">1–6 or click to drown · ESC keeps every road</div>
+    </div>
   </section>
 
   <!-- full map -->
@@ -68,14 +74,16 @@
   <!-- title / menu -->
   <section id="menu">
     <div id="menu-panel">
-      <div id="menu-kicker">9 VILLAGES · 12 CAUSEWAYS · 7 DAYS</div>
-      <h1>DROWN<br>LEDGER</h1>
-      <div id="menu-law">1 ROAD OPENED =<br>1 ROAD DROWNED</div>
-      <p id="menu-story">The sea keeps exactly six roads above water.
-      Raise one, and another drowns — choose who stays connected.</p>
-      <button id="btn-start">▶&nbsp; BEGIN THE SEVEN DAYS</button>
-      <button id="btn-how">HOW TO PLAY</button>
-      <div id="menu-controls">WASD move · drag camera · E sluice / talk · F horse · C contract · B buy · N sell · M map · L ledger</div>
+      <div id="menu-title-block">
+        <div id="menu-kicker">9 VILLAGES · 12 CAUSEWAYS · 7 DAYS</div>
+        <h1>DROWNLEDGER</h1>
+        <div id="menu-law">1 ROAD OPENED = 1 ROAD DROWNED</div>
+      </div>
+      <div id="menu-buttons">
+        <button id="btn-start">▶&nbsp; BEGIN THE SEVEN DAYS</button>
+        <button id="btn-how">HOW TO PLAY</button>
+        <div id="menu-controls">WASD · E sluice · F horse · M map · L ledger</div>
+      </div>
     </div>
     <div id="menu-dilemma">
       <span class="md-gain">OPEN VELMARA · medicine · 75 villagers</span>
@@ -88,6 +96,7 @@
   <!-- how to play -->
   <section id="howto" class="card hidden">
     <div id="howto-title">HOW TO PLAY</div>
+    <div class="howto-row">The sea keeps exactly six roads above water — choose who stays connected.</div>
     <div class="howto-row"><b>WASD / arrows</b> walk · <b>drag mouse</b> camera · <b>wheel</b> zoom</div>
     <div class="howto-row"><b>E</b> turn a sluice wheel, talk, deliver · <b>F</b> mount the horse</div>
     <div class="howto-row"><b>Shift</b> gallop (stamina) · <b>M</b> full map · <b>L</b> tide ledger</div>
@@ -103,14 +112,14 @@
     <div id="end-panel" class="card">
       <div id="end-kicker">QUEST COMPLETE · THE FESTIVAL OF SIX ROADS</div>
       <div id="end-title">EVERY VILLAGE FED,<br>ONE ROAD UNDER</div>
-      <div id="end-rows"></div>
       <div id="end-grade">LEDGER GRADE · A</div>
+      <div id="end-rows"></div>
       <button id="btn-restart">↻&nbsp; PLAY AGAIN (R)</button>
     </div>
   </section>
 </div>
 <script src="vendor/three.min.js"></script>
-<script src="js/logic.js?v=5"></script>
-<script src="js/main.js?v=5"></script>
+<script src="js/logic.js?v=6"></script>
+<script src="js/main.js?v=6"></script>
 </body>
 </html>
