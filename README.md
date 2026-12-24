@@ -1,6 +1,8 @@
 # SALTROAD LEDGER — 1 road opened = 1 road drowned · 9 villages · 12 causeways · 6 open, always · 25 quests · 9 trade goods · 12 seals · 7 days
 
 [![make.fun](https://make.fun/badge/best-open-world-game-20261224-0000.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000)
+[![rank](https://make.fun/badge/best-open-world-game-20261224-0000/Arkaeppz/saltroad-ledger/rank.svg)](https://make.fun/badge/best-open-world-game-20261224-0000)
+[![reward](https://make.fun/badge/best-open-world-game-20261224-0000/Arkaeppz/saltroad-ledger/reward.svg)](https://make.fun/badge/best-open-world-game-20261224-0000)
 
 **The law: 1 road opened = 1 road drowned.** In every other open world,
 unlocking a road is permanent progress. In SALTROAD LEDGER the sea keeps
