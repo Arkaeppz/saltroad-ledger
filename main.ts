@@ -1,4 +1,4 @@
-// SALTROAD LEDGER — headless entry point.
+// DROWNLEDGER — headless entry point.
 // The playable game is game/index.html (offline, no build step).
 // This file proves the world logic from any working directory:
 // exactly six of twelve causeways open, opening one drowns another,
@@ -27,8 +27,13 @@ check('seven daily petitions', L.PETITIONS.length === 7 &&
   L.PETITIONS.every((p: { day: number }, i: number) => p.day === i + 1));
 check('nine elder gifts, twelve ledger seals',
   L.GIFTS.length === 9 && L.SEALS.length === 12);
-check('25 quests in total',
-  L.QUESTS.length + L.ERRANDS.length + L.PETITIONS.length === 25);
+check('twelve road contracts, one per causeway',
+  L.CONTRACTS.length === 12 &&
+  L.CONTRACTS.every((c: { road: string; reward: number }) =>
+    L.causewayById(c.road) && c.reward >= 2));
+check('37 quests in total',
+  L.QUESTS.length + L.ERRANDS.length + L.PETITIONS.length +
+  L.CONTRACTS.length === 37);
 check('every errand runs village to village',
   L.ERRANDS.every((e: { from: string; to: string }) =>
     e.from !== e.to && L.villageById(e.from) && L.villageById(e.to)));
@@ -82,6 +87,6 @@ check('ledger grade rewards a full, connected ledger',
   L.ledgerGrade(2, 200, 3) === 'D');
 
 console.log(failures === 0
-  ? '\nSALTROAD LEDGER logic: all invariants hold. 1 opened = 1 drowned, 6 of 12, always.'
+  ? '\nDROWNLEDGER logic: all invariants hold. 1 opened = 1 drowned, 6 of 12, always.'
   : `\n${failures} invariant(s) FAILED`);
 process.exit(failures === 0 ? 0 : 1);

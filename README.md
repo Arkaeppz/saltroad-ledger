@@ -1,11 +1,11 @@
-# SALTROAD LEDGER — 1 road opened = 1 road drowned · 9 villages · 12 causeways · 6 open, always · 25 quests · 9 trade goods · 12 seals · 7 days
+# DROWNLEDGER — 1 road opened = 1 road drowned · 9 villages · 12 causeways · 6 open, always · 37 quests · 9 elder gifts · 12 seals · 7 days
 
 [![make.fun](https://make.fun/badge/best-open-world-game-20261224-0000.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000)
 [![rank](https://make.fun/badge/best-open-world-game-20261224-0000/Arkaeppz/saltroad-ledger/rank.svg)](https://make.fun/badge/best-open-world-game-20261224-0000)
 [![reward](https://make.fun/badge/best-open-world-game-20261224-0000/Arkaeppz/saltroad-ledger/reward.svg)](https://make.fun/badge/best-open-world-game-20261224-0000)
 
 **The law: 1 road opened = 1 road drowned.** In every other open world,
-unlocking a road is permanent progress. In SALTROAD LEDGER the sea keeps
+unlocking a road is permanent progress. In DROWNLEDGER the sea keeps
 exactly **six of the twelve causeways** above water. You are the Road
 Warden of nine villages: every causeway you raise with a sluice wheel
 sends another under, and you choose which one — the dilemma card names
@@ -34,6 +34,10 @@ Festival of Six Roads.
   another, paid in salt pearls and reputation), market prices that move
   with the network: cut-off villages charge famine ×3, remembered
   friends ×0.8, villages you drowned ×1.5 — shown live on the chart
+- 12 road contracts nailed to causeway midpoint shrines (ride an open
+  road there, press C): re-lay planks, re-hang lanterns, clear eelgrass —
+  a drowned road's contract is unreachable until you raise it, so the
+  law prices even the side work
 - 7 daily petitions that expire at dusk (miss one and the petitioner
   remembers), a real trade economy — buy any village's goods for 2
   pearls (B), sell where your road network makes them scarce (N),

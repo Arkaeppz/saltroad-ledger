@@ -1,9 +1,9 @@
-// SALTROAD LEDGER — pure world logic, shared by the browser game and main.ts.
+// DROWNLEDGER — pure world logic, shared by the browser game and main.ts.
 // The law of this world: exactly six of the twelve causeways stand above
 // water at any moment. Opening a drowned road drowns an open one.
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
-  else root.SaltroadLogic = factory();
+  else root.DrownledgerLogic = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
@@ -91,6 +91,26 @@
     { day: 5, item: 'oysters for the elder\'s table', from: 'ostreva', to: 'marrowgate', reward: 5 },
     { day: 6, item: 'fever herbs for the ferry house', from: 'velmara', to: 'saffra', reward: 6 },
     { day: 7, item: 'pearls for the festival crown', from: 'orinholt', to: 'marrowgate', reward: 8 }
+  ];
+
+  // Twelve road contracts: one named job nailed to each causeway's
+  // midpoint shrine. Ride an OPEN road to its shrine and press C to
+  // work it — re-lay planks, clear eelgrass, re-hang lanterns. A
+  // drowned road's contract cannot be worked until you raise it,
+  // so the law prices even the side work. Each pays pearls once.
+  var CONTRACTS = [
+    { road: 'marrow-pell',   name: 'Re-lay the Pellwick Planks', reward: 2 },
+    { road: 'marrow-saffra', name: 'Re-hang the Saffra Lanterns', reward: 2 },
+    { road: 'marrow-orin',   name: 'Scrub the Pearl-Bed Rails', reward: 3 },
+    { road: 'marrow-tarnis', name: 'Tar the Tarnis Arch Ribs', reward: 3 },
+    { road: 'pell-velmara',  name: 'Clear Eelgrass off the Fever Road', reward: 3 },
+    { road: 'velmara-brine', name: 'Salt the Brineholm Causeway', reward: 2 },
+    { road: 'brine-ostreva', name: 'Raise the Oyster Beds Markers', reward: 4 },
+    { road: 'ostreva-tarnis',name: 'Mend the Listening Arch Rope', reward: 4 },
+    { road: 'tarnis-lumen',  name: 'Oil the Lumenfell Road Lamps', reward: 3 },
+    { road: 'lumen-orin',    name: 'Polish the Pearl Road Bells', reward: 3 },
+    { road: 'saffra-orin',   name: 'Dye the Festival Causeway Flags', reward: 4 },
+    { road: 'velmara-tarnis',name: 'Cut Back the Fever-Herb Banks', reward: 4 }
   ];
 
   // Nine elder gifts, earned at reputation +1 with that village.
@@ -233,7 +253,7 @@
 
   return {
     VILLAGES: VILLAGES, CAUSEWAYS: CAUSEWAYS, QUESTS: QUESTS, ERRANDS: ERRANDS,
-    PETITIONS: PETITIONS, GIFTS: GIFTS, SEALS: SEALS, tradePrice: tradePrice,
+    PETITIONS: PETITIONS, CONTRACTS: CONTRACTS, GIFTS: GIFTS, SEALS: SEALS, tradePrice: tradePrice,
     LANDMARKS: LANDMARKS, OPEN_ALWAYS: OPEN_ALWAYS, DAYS: DAYS,
     villageById: villageById, causewayById: causewayById,
     freshRoads: freshRoads, openCount: openCount,

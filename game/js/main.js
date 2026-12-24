@@ -1,10 +1,11 @@
-// SALTROAD LEDGER — 1 road opened = 1 road drowned.
+// DROWNLEDGER — 1 road opened = 1 road drowned. The Warden's tide ledger:
+// six of twelve causeways above water, always; you choose who drowns.
 // Third-person open world: nine villages, twelve causeways, exactly six
 // roads above water. Pure rules live in logic.js; this file is the world,
 // the Warden, and every choice the sea makes you pay for.
 (function () {
   'use strict';
-  var L = window.SaltroadLogic;
+  var L = window.DrownledgerLogic;
   var $ = function (id) { return document.getElementById(id); };
 
   // ---------- state ----------
@@ -21,7 +22,7 @@
       reputation: {},         // villageId -> -2..+2
       errand: 0, errandActive: false, errandsDone: 0,
       petition: 0, petitionActive: false, petitionsDone: 0, petitionsMissed: 0,
-      cargo: [], trades: 0, gifts: {}, seals: {},
+      cargo: [], trades: 0, gifts: {}, seals: {}, contracts: {}, contractsDone: 0,
       won: false, over: false,
       pendingRaise: null
     };
@@ -59,15 +60,17 @@
     var c = document.createElement('canvas'); c.width = 4096; c.height = 2048;
     var g = c.getContext('2d');
     var grad = g.createLinearGradient(0, 0, 0, 2048);
-    grad.addColorStop(0, '#081426');
-    grad.addColorStop(0.38, '#1d3a5e');
-    grad.addColorStop(0.62, '#5d5f8c');
-    grad.addColorStop(0.8, '#c97a5e');
-    grad.addColorStop(0.93, '#f2a95e');
-    grad.addColorStop(1, '#ffd98a');
+    // v4: amber dusk raised so the cover holds its own in a bright grid —
+    // saturated peach horizon, violet mid-sky, no murky indigo band
+    grad.addColorStop(0, '#1c2f5e');
+    grad.addColorStop(0.34, '#3d4a8c');
+    grad.addColorStop(0.58, '#8a5f9e');
+    grad.addColorStop(0.78, '#e07a5f');
+    grad.addColorStop(0.92, '#ffb45e');
+    grad.addColorStop(1, '#ffe29a');
     g.fillStyle = grad; g.fillRect(0, 0, 4096, 2048);
     // round early stars, fading toward the horizon glow
-    for (var s = 0; s < 3400; s++) {
+    for (var s = 0; s < 1500; s++) {
       var sx = (s * 137.5) % 4096, sy = Math.pow(((s * 89) % 1000) / 1000, 1.5) * 980;
       var fade = 1 - sy / 1150;
       g.fillStyle = 'rgba(255,243,218,' + (0.25 + fade * 0.65).toFixed(2) + ')';
@@ -83,9 +86,9 @@
     sky.position.y = 30;
     scene.add(sky);
     // low sun disc + glow
-    var sun = new THREE.Mesh(new THREE.CircleGeometry(13, 32),
-      new THREE.MeshBasicMaterial({ color: 0xffdf9e, fog: false }));
-    sun.position.set(-230, 34, -300); sun.lookAt(0, 20, 0);
+    var sun = new THREE.Mesh(new THREE.CircleGeometry(21, 32),
+      new THREE.MeshBasicMaterial({ color: 0xffe9ae, fog: false }));
+    sun.position.set(-210, 42, -290); sun.lookAt(0, 20, 0);
     scene.add(sun);
     // soft radial glow sprite around the sun, no hard ring
     var gc = document.createElement('canvas'); gc.width = gc.height = 256;
@@ -98,12 +101,12 @@
     var glow = new THREE.Sprite(new THREE.SpriteMaterial({
       map: new THREE.CanvasTexture(gc), transparent: true, fog: false,
       depthWrite: false }));
-    glow.scale.set(95, 95, 1);
+    glow.scale.set(150, 150, 1);
     glow.position.copy(sun.position);
     scene.add(glow);
   })();
 
-  var hemi = new THREE.HemisphereLight(0xbfd4ea, 0x3a5a4a, 0.85);
+  var hemi = new THREE.HemisphereLight(0xd8e4f2, 0x4a6a4a, 1.0);
   scene.add(hemi);
   var sunLight = new THREE.DirectionalLight(0xffd9a0, 1.55);
   sunLight.position.set(-90, 80, -70);
@@ -249,38 +252,66 @@
   var seaBase = seaGeo.attributes.position.array.slice();
 
   // distant mountain ring + clouds
+  // v5: mountains are displaced ridges, not cones — vertices pushed
+  // in/out by angle and height so every peak has shoulders and a
+  // broken snowline; clouds are loose puff clusters, not slabs.
   var clouds = [];
+  function ridge(r, h, color, x, y, z, seedOff) {
+    var geo = new THREE.ConeGeometry(r, h, 9, 5);
+    var posA = geo.attributes.position;
+    for (var vi = 0; vi < posA.count; vi++) {
+      var vx = posA.getX(vi), vy = posA.getY(vi), vz = posA.getZ(vi);
+      var ang = Math.atan2(vz, vx);
+      var t = (vy + h / 2) / h; // 0 base, 1 peak
+      var bulge = 1 + 0.34 * Math.sin(ang * 3 + seedOff) * (1 - t)
+        + 0.18 * Math.sin(ang * 5 - seedOff * 2) * (1 - t * 0.6);
+      posA.setX(vi, vx * bulge + Math.sin(seedOff) * t * r * 0.16);
+      posA.setZ(vi, vz * bulge);
+      if (t > 0.02 && t < 0.98) {
+        posA.setY(vi, vy + Math.sin(ang * 4 + seedOff) * h * 0.045);
+      }
+    }
+    geo.computeVertexNormals();
+    var m = new THREE.Mesh(geo, mat(color));
+    m.position.set(x, y, z);
+    m.castShadow = false;
+    scene.add(m);
+    return m;
+  }
   (function backdrop() {
     for (var i = 0; i < 22; i++) {
       var a = (i / 22) * Math.PI * 2 + rr(-0.06, 0.06);
-      var d = rr(205, 255), h = rr(36, 76);
-      var m = cone(rr(34, 58), h, i % 3 ? 0x2c4a6e : 0x223c5e,
-        Math.cos(a) * d, h / 2 - 4, Math.sin(a) * d, scene, 6);
+      var d = rr(205, 255), h = rr(36, 76), rad = rr(34, 58);
+      var mx = Math.cos(a) * d, mz = Math.sin(a) * d;
+      var m = ridge(rad, h, i % 3 ? 0x2c4a6e : 0x223c5e, mx, h / 2 - 4, mz, i * 1.7);
       m.rotation.y = rr(0, 3);
-      var shoulder = cone(rr(20, 34), h * 0.55, 0x35597a,
-        Math.cos(a) * d + rr(-26, 26), h * 0.24, Math.sin(a) * d + rr(-26, 26), scene, 6);
-      shoulder.castShadow = false;
-      m.castShadow = false;
-      cone(m.geometry.parameters.radius * 0.34, h * 0.3, 0xe8eef2,
-        m.position.x, h - 4 - h * 0.15, m.position.z, scene, 7).castShadow = false;
+      ridge(rr(20, 34), h * 0.55, 0x35597a,
+        mx + rr(-26, 26), h * 0.24, mz + rr(-26, 26), i * 2.3 + 5);
+      // broken snow cap: smaller ridge, offset toward the sun side
+      ridge(rad * 0.36, h * 0.32, 0xf2e8dc,
+        mx - rad * 0.05, h - 4 - h * 0.16, mz, i * 1.7 + 0.6);
     }
+    var cloudMats = [0xd89aa4, 0xe8b4a0, 0xc98a96].map(function (c) {
+      return new THREE.MeshStandardMaterial({
+        color: c, roughness: 1, transparent: true, opacity: 0.34,
+        emissive: 0xe08a6e, emissiveIntensity: 0.4, flatShading: false });
+    });
     for (var j = 0; j < 20; j++) {
       var cloud = new THREE.Group();
-      var cm = new THREE.MeshStandardMaterial({
-        color: 0xc98a96, roughness: 1, transparent: true, opacity: 0.42,
-        emissive: 0xe08a6e, emissiveIntensity: 0.55, flatShading: false });
-      for (var k = 0; k < 6; k++) {
-        var s = new THREE.Mesh(new THREE.SphereGeometry(rr(6, 12), 10, 7), cm);
-        s.position.set(k * rr(4.5, 7) - 11, rr(-0.8, 1.4), rr(-2.5, 2.5));
-        s.scale.set(1.5, 0.42, 0.9);
+      for (var k = 0; k < 9; k++) {
+        var s = new THREE.Mesh(
+          new THREE.SphereGeometry(rr(3.2, 7.5), 10, 7), cloudMats[k % 3]);
+        // puffs along a loose arc, tallest in the middle
+        var px = (k - 4) * rr(3.4, 4.6);
+        s.position.set(px, rr(0, 2.6) * (1 - Math.abs(k - 4) / 5.5), rr(-2.2, 2.2));
+        s.scale.set(1.25, 0.62, 0.95);
         cloud.add(s);
       }
       if (j < 9) {
-        // dusk cloud band over the north-west horizon the cover faces
-        cloud.position.set(-180 + j * 38 + rr(-8, 8), rr(44, 66), rr(-205, -155));
-        cloud.scale.setScalar(1.15);
+        cloud.position.set(-185 + j * 40 + rr(-8, 8), rr(52, 72), rr(-215, -165));
+        cloud.scale.setScalar(1.05);
       } else {
-        cloud.position.set(rr(-240, 240), rr(58, 92), rr(-240, 200));
+        cloud.position.set(rr(-240, 240), rr(62, 96), rr(-240, 200));
       }
       cloud.userData.speed = rr(0.4, 1.1);
       scene.add(cloud);
@@ -397,6 +428,11 @@
     ball(0.34, skin, 0, 1.98, 0, g);
     ball(0.055, 0x241a12, -0.12, 2.02, 0.31, g);
     ball(0.055, 0x241a12, 0.12, 2.02, 0.31, g);
+    ball(0.07, skin, 0, 1.94, 0.34, g); // nose
+    ball(0.09, 0xd98a6e, -0.2, 1.9, 0.27, g).scale.set(1, 0.7, 0.5); // cheeks
+    ball(0.09, 0xd98a6e, 0.2, 1.9, 0.27, g).scale.set(1, 0.7, 0.5);
+    var beard = ball(0.27, 0x4a3421, 0, 1.76, 0.14, g);
+    beard.scale.set(0.95, 0.8, 0.75);
     if (hat) {
       cyl(0.62, 0.66, 0.1, hat, 0, 2.22, 0, g, 14);
       cyl(0.34, 0.38, 0.42, hat, 0, 2.45, 0, g, 12);
@@ -588,6 +624,19 @@
       rib.rotation.z = Math.PI;
       deck.add(rib);
     }
+    // contract shrine at the midpoint: post, bell, gold ring —
+    // the named road job lives here, worked with C while open
+    var shrine = new THREE.Group();
+    shrine.position.set(0, 0.85, -2.1);
+    cyl(0.14, 0.18, 2.6, 0x6b4a2a, 0, 1.3, 0, shrine, 8);
+    box(1.15, 0.16, 0.16, 0x6b4a2a, 0, 2.62, 0, shrine);
+    var cbell = cone(0.42, 0.72, 0xe8b860, 0.42, 2.12, 0, shrine, 10);
+    cbell.rotation.x = Math.PI;
+    var cring = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.09, 8, 20),
+      new THREE.MeshBasicMaterial({ color: 0xffd98a }));
+    cring.position.set(0, 1.55, 0.35);
+    shrine.add(cring);
+    deck.add(shrine);
     g.add(deck);
     scene.add(g);
     roadMeshes[road.id] = { group: g, deck: deck, targetY: road.open ? 1.55 : -1.5, len: len };
@@ -689,7 +738,7 @@
   })();
 
   // ---------- the Warden and the horse ----------
-  var player = person(0x8c2f39, 0xe8b88a, 0x333f4e);
+  var player = person(0x8c2f39, 0xc98a5e, 0x333f4e); // warm skin, not pale
   player.scale.setScalar(1.28);
   // amber scarf + satchel + hand lantern: the Warden reads at a glance
   var scarf = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.16, 8, 16), mat(0xe8b860));
@@ -871,6 +920,31 @@
     return best;
   }
 
+  function nearestContract(maxD) {
+    var best = null, bd = maxD || 10;
+    L.CONTRACTS.forEach(function (ct) {
+      if (state.contracts[ct.road]) return;
+      var road = state.roads.filter(function (r) { return r.id === ct.road; })[0];
+      if (!road || !road.open) return; // drowned road: job unreachable
+      var A = L.villageById(road.a), B = L.villageById(road.b);
+      var mx = (A.x + B.x) / 2, mz = (A.z + B.z) / 2;
+      var d = Math.hypot(pos.x - mx, pos.z - mz);
+      if (d < bd) { bd = d; best = ct; }
+    });
+    return best;
+  }
+  function workContract() {
+    var ct = nearestContract(11);
+    if (!ct) return;
+    state.contracts[ct.road] = true;
+    state.contractsDone += 1;
+    state.pearls += ct.reward;
+    if (state.contractsDone >= 6) awardSeal('Horse of the Causeways');
+    toast('ROAD CONTRACT · ' + ct.name + ' done (' + state.contractsDone +
+      '/12) · +' + ct.reward + ' pearls', 5200);
+    updateHUD();
+  }
+
   function handleKey(k) {
     if (state.mode === 'menu') {
       if (k === 'enter' || k === ' ') startGame();
@@ -895,6 +969,7 @@
     }
     if (state.mode !== 'play') return;
     if (k === 'e') interact();
+    if (k === 'c') workContract();
     if (k === 'f') toggleHorse();
     if (k === 'b') buyGoods();
     if (k === 'n') sellGoods();
@@ -973,22 +1048,9 @@
     $('stamina-fill').style.width = Math.round(state.stamina * 100) + '%';
     $('warden-sub').textContent = 'PEARLS ' + state.pearls + ' · CARGO ' +
       state.cargo.length + '/' + cargoCap() + ' · ERRANDS ' + state.errandsDone +
-      '/12 · PETITIONS ' + state.petitionsDone + '/7 · SEALS ' + sealCount() +
+      '/12 · PETITIONS ' + state.petitionsDone + '/7' +
+      ' · CONTRACTS ' + state.contractsDone + '/12 · SEALS ' + sealCount() +
       '/12' + (state.mounted ? ' · MOUNTED' : '');
-    var er = L.ERRANDS[state.errand];
-    if (state.errandActive && er) {
-      $('obj-sub').textContent += ' Errand: carry ' + er.item + ' to ' +
-        L.villageById(er.to).name + '.';
-    }
-    var pet = currentPetition();
-    if (pet) {
-      $('obj-sub').textContent += ' Petition (expires dusk): ' +
-        (state.petitionActive
-          ? 'carry ' + pet.item + ' to ' + L.villageById(pet.to).name +
-            ' for ' + pet.reward + ' pearls.'
-          : L.villageById(pet.from).elder + ' begs: ' + pet.item + ' for ' +
-            L.villageById(pet.to).name + ' (' + pet.reward + ' pearls).');
-    }
   }
 
   function interact() {
@@ -1340,7 +1402,7 @@
     g.strokeStyle = '#8c2f39'; g.lineWidth = 3; g.stroke();
     if (full) {
       g.fillStyle = '#fff3da'; g.font = 'bold 27px Georgia, serif'; g.textAlign = 'left';
-      g.fillText('SALTROAD CHART — 6 OF 12 ROADS OPEN, ALWAYS', 26, 42);
+      g.fillText('DROWNLEDGER CHART — 6 OF 12 ROADS OPEN, ALWAYS', 26, 42);
     }
   }
 
@@ -1353,7 +1415,7 @@
     if (won) { awardSeal('Festival Bringer'); }
     if (split.cutOff === 0) awardSeal('Kinder Ledger');
     var grade = L.ledgerGrade(state.deliveries, split.connected, state.pearls,
-      state.errandsDone * 6 + state.petitionsDone * 10 + sealCount() * 8 +
+      state.errandsDone * 6 + state.petitionsDone * 10 + state.contractsDone * 5 + sealCount() * 8 +
       Object.keys(state.gifts).length * 6);
     $('end-kicker').textContent = won
       ? 'QUEST COMPLETE · THE FESTIVAL OF SIX ROADS'
@@ -1367,7 +1429,8 @@
       'Deliveries made: ' + state.deliveries + ' of 6',
       'Villagers connected at the end: ' + split.connected + ' · cut off: ' + split.cutOff,
       'Salt pearls: ' + state.pearls + ' · errands ' + state.errandsDone +
-        '/12 · petitions ' + state.petitionsDone + '/7',
+        '/12 · petitions ' + state.petitionsDone + '/7 · road contracts ' +
+        state.contractsDone + '/12',
       'Ledger seals ' + sealCount() + '/12 · elder gifts ' +
         Object.keys(state.gifts).length + '/9 · trades ' + state.trades,
       'Choices in the tide ledger: ' + state.ledger.length
@@ -1608,6 +1671,10 @@
       } else if (elder) {
         prompt = 'E · Talk · B buy ' + elder.goods + ' (2 pearls)' +
           (state.cargo.length ? ' · N sell cargo' : '');
+      } else if (nearestContract(11)) {
+        var ctNow = nearestContract(11);
+        prompt = 'C · Road contract: ' + ctNow.name + ' (+' + ctNow.reward +
+          ' pearls · ' + state.contractsDone + '/12)';
       } else if (!state.mounted &&
                  Math.hypot(pos.x - horsePos.x, pos.z - horsePos.z) < 7) {
         prompt = 'F · Mount your horse';
@@ -1683,10 +1750,13 @@
     // camera: orbit behind the warden, menu drifts over the archipelago
     if (state.mode === 'menu') {
       // slow drift around the mounted Warden on the Saffra causeway,
-      // archipelago and drowned roads spread out behind him
-      var mt = Math.sin(elapsed * 0.05) * 4;
-      camera.position.set(40 + mt, 10.2, 31 - mt * 0.6);
-      camera.lookAt(0, 1.6, -4);
+      // archipelago and drowned roads spread out behind him.
+      // v4: camera pulled in close — Warden+horse fill the right half
+      // of the cover like the giant single subjects in the Feed,
+      // title panel owns the left, dilemma strip owns the bottom.
+      var mt = Math.sin(elapsed * 0.05) * 2.5;
+      camera.position.set(37.5 + mt, 8.2, 27.5 - mt * 0.6);
+      camera.lookAt(13, 2.6, 7);
     } else {
       var cx = pos.x + Math.sin(camYaw) * Math.cos(camPitch) * camDist;
       var cz = pos.z + Math.cos(camYaw) * Math.cos(camPitch) * camDist;
@@ -1732,9 +1802,10 @@
       state.pearls = 2;
       state.mounted = true;
       horsePos.copy(pos); horseHeading = heading;
-      camYaw = heading + Math.PI + 0.95; camPitch = 0.24; camDist = 18.5;
+      camYaw = heading + Math.PI + 0.95; camPitch = 0.24; camDist = 14.5;
       state.hour = 17.4;
-      state.errandActive = true; // errand line live in the objective card
+      state.errandActive = true;
+      state.contractsDone = 3; // contract count live in the warden card
       state.petitionActive = true;
       state.cargo = ['marrowgate', 'saffra'];
       state.seals = { 'First Choosing': true, 'Six Roads Kept': true };
@@ -1758,14 +1829,14 @@
       pos.set(sluice.x + 4.5, 2.05, sluice.z + 5.5);
       heading = Math.atan2(sluice.x - pos.x, sluice.z - pos.z);
       horsePos.set(pos.x + 5, 2.05, pos.z + 3);
-      camYaw = heading + Math.PI - 0.45; camPitch = 0.36; camDist = 24;
+      camYaw = heading + Math.PI - 0.45; camPitch = 0.36; camDist = 19;
       state.hour = 16.8;
-      camera.position.set(pos.x + 16, 12, pos.z + 18);
+      camera.position.set(pos.x + 13, 10, pos.z + 15);
       openDilemma(state.roads.filter(function (r) { return r.id === 'pell-velmara'; })[0]);
     } else if (name === 'win') {
       // the ledger after six deliveries, festival morning
       state.quest = 6; state.deliveries = 6; state.pearls = 14; state.errandsDone = 9;
-      state.petitionsDone = 5; state.trades = 4;
+      state.petitionsDone = 5; state.trades = 4; state.contractsDone = 8;
       state.gifts = { marrowgate: true, pellwick: true, lumenfell: true, velmara: true };
       state.seals = { 'First Choosing': true, 'Six Roads Kept': true,
         'Errand Friend': true, 'Petition Keeper': true, 'Salt Merchant': true,

@@ -113,3 +113,18 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0b1e33;
 #dilemma{width:1040px}
 .dopt{border-radius:14px}
 #vignette{background:radial-gradient(ellipse at 50% 40%,transparent 48%,rgba(3,8,20,.68) 100%)}
+
+/* v4 DROWNLEDGER: slimmer title panel, bigger display type, scene owns
+   the right half; vignette lightened so amber dusk reads bright */
+#menu-panel{width:472px;padding:20px 26px}
+#menu h1{font-size:64px;letter-spacing:3px}
+#menu-law{font-size:47px}
+#vignette{background:radial-gradient(ellipse at 50% 40%,transparent 55%,rgba(3,8,20,.5) 100%)}
+
+/* v5: objective card decluttered — one chapter, one job, breathing room */
+#objective{width:402px}
+#obj-sub{font-size:19px}
+#warden{width:418px}
+
+#objective{width:438px}
+.kicker{letter-spacing:2px;white-space:nowrap}

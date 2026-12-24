@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SALTROAD LEDGER — 1 road opened = 1 road drowned</title>
-<link rel="stylesheet" href="styles.css?v=3">
+<title>DROWNLEDGER — 1 road opened = 1 road drowned</title>
+<link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
 <div id="stage">
@@ -36,7 +36,7 @@
   <!-- bottom-right: minimap -->
   <section id="minimap-wrap" class="card hud hidden">
     <canvas id="minimap" width="252" height="190"></canvas>
-    <div id="minimap-label">SALTROAD CHART · M = FULL MAP</div>
+    <div id="minimap-label">DROWNLEDGER CHART · M = FULL MAP</div>
   </section>
 
   <!-- centre prompt -->
@@ -69,20 +69,20 @@
   <section id="menu">
     <div id="menu-panel">
       <div id="menu-kicker">9 VILLAGES · 12 CAUSEWAYS · 7 DAYS</div>
-      <h1>SALTROAD<br>LEDGER</h1>
+      <h1>DROWN<br>LEDGER</h1>
       <div id="menu-law">1 ROAD OPENED =<br>1 ROAD DROWNED</div>
       <p id="menu-story">The sea keeps exactly six roads above water.
       Raise one, and another drowns — choose who stays connected.</p>
       <button id="btn-start">▶&nbsp; BEGIN THE SEVEN DAYS</button>
       <button id="btn-how">HOW TO PLAY</button>
-      <div id="menu-controls">WASD move · drag camera · E sluice / talk · F horse · B buy · N sell · M map · L ledger</div>
+      <div id="menu-controls">WASD move · drag camera · E sluice / talk · F horse · C contract · B buy · N sell · M map · L ledger</div>
     </div>
     <div id="menu-dilemma">
       <span class="md-gain">OPEN VELMARA · medicine · 75 villagers</span>
       <span class="md-eq">=</span>
       <span class="md-lose">DROWN ORINHOLT · 66 cut off</span>
     </div>
-    <div id="menu-footer">9 VILLAGES · 12 ROADS · 6 OPEN, ALWAYS · 25 QUESTS · 9 TRADE GOODS · 18 PEARLS · 12 SEALS</div>
+    <div id="menu-footer">9 VILLAGES · 12 ROADS · 6 OPEN, ALWAYS · 37 QUESTS · 9 ELDER GIFTS · 12 SEALS</div>
   </section>
 
   <!-- how to play -->
@@ -94,7 +94,7 @@
     <div class="howto-row">Opening a drowned causeway forces you to drown an open one.</div>
     <div class="howto-row">Finish 6 deliveries before the end of Day 7, or the festival fails.</div>
     <div class="howto-row"><b>B</b> buy village goods · <b>N</b> sell cargo — cut-off villages pay famine prices ×3.</div>
-    <div class="howto-row">Daily petitions expire at dusk. Earn 9 elder gifts and 12 ledger seals.</div>
+    <div class="howto-row">Daily petitions expire at dusk. Work 12 road contracts at causeway shrines (C). Earn 9 elder gifts and 12 ledger seals.</div>
     <button id="btn-how-close">CLOSE</button>
   </section>
 
@@ -110,7 +110,7 @@
   </section>
 </div>
 <script src="vendor/three.min.js"></script>
-<script src="js/logic.js?v=3"></script>
-<script src="js/main.js?v=3"></script>
+<script src="js/logic.js?v=5"></script>
+<script src="js/main.js?v=5"></script>
 </body>
 </html>
