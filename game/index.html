@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SALTROAD LEDGER — 1 road opened = 1 road drowned</title>
+<link rel="stylesheet" href="styles.css?v=3">
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl"></canvas>
+
+  <div id="vignette"></div>
+
+  <!-- top-left: objective -->
+  <section id="objective" class="card hud hidden">
+    <div class="kicker" id="obj-kicker">CHAPTER 1 · THE FEVER ROAD</div>
+    <div id="obj-text">Carry the fever medicine to VELMARA.</div>
+    <div id="obj-sub">No open road reaches Velmara. Open one — and choose which road drowns.</div>
+  </section>
+
+  <!-- top-right: tide clock -->
+  <section id="clock" class="card hud hidden">
+    <div id="clock-day">DAY 1 OF 7</div>
+    <div id="clock-tide">TIDE 06:00 · ROADS OPEN 6/12</div>
+    <div id="clock-pop">CONNECTED 318 · CUT OFF 96</div>
+  </section>
+
+  <!-- bottom-left: warden state -->
+  <section id="warden" class="card hud hidden">
+    <div id="warden-name">ROAD WARDEN</div>
+    <div class="bar"><span id="stamina-fill"></span></div>
+    <div id="warden-sub">SALT PEARLS 0/18 · LEDGER 0 CHOICES</div>
+  </section>
+
+  <!-- bottom-right: minimap -->
+  <section id="minimap-wrap" class="card hud hidden">
+    <canvas id="minimap" width="252" height="190"></canvas>
+    <div id="minimap-label">SALTROAD CHART · M = FULL MAP</div>
+  </section>
+
+  <!-- centre prompt -->
+  <div id="prompt"></div>
+  <div id="toast"></div>
+
+  <!-- dilemma: choose which road drowns -->
+  <section id="dilemma" class="card hidden">
+    <div id="dilemma-law">1 ROAD OPENED = 1 ROAD DROWNED</div>
+    <div id="dilemma-title">Open the causeway to VELMARA?</div>
+    <div id="dilemma-gain">GAIN · fever medicine arrives · 42 villagers reconnected</div>
+    <div id="dilemma-options"></div>
+    <div id="dilemma-foot">Press 1–6 or click a road to drown it · ESC keeps every road as it is</div>
+  </section>
+
+  <!-- full map -->
+  <section id="fullmap" class="hidden">
+    <canvas id="fullmap-canvas" width="980" height="620"></canvas>
+    <div id="fullmap-foot">AMBER = OPEN ROAD · DARK = DROWNED · M / ESC = CLOSE</div>
+  </section>
+
+  <!-- ledger -->
+  <section id="ledger" class="card hidden">
+    <div id="ledger-title">THE TIDE LEDGER</div>
+    <div id="ledger-rows"></div>
+    <div id="ledger-foot">Every road you opened, and who paid for it · L / ESC = CLOSE</div>
+  </section>
+
+  <!-- title / menu -->
+  <section id="menu">
+    <div id="menu-panel">
+      <div id="menu-kicker">9 VILLAGES · 12 CAUSEWAYS · 7 DAYS</div>
+      <h1>SALTROAD<br>LEDGER</h1>
+      <div id="menu-law">1 ROAD OPENED =<br>1 ROAD DROWNED</div>
+      <p id="menu-story">The sea keeps exactly six roads above water.
+      Raise one, and another drowns — choose who stays connected.</p>
+      <button id="btn-start">▶&nbsp; BEGIN THE SEVEN DAYS</button>
+      <button id="btn-how">HOW TO PLAY</button>
+      <div id="menu-controls">WASD move · drag camera · E sluice / talk · F horse · B buy · N sell · M map · L ledger</div>
+    </div>
+    <div id="menu-dilemma">
+      <span class="md-gain">OPEN VELMARA · medicine · 75 villagers</span>
+      <span class="md-eq">=</span>
+      <span class="md-lose">DROWN ORINHOLT · 66 cut off</span>
+    </div>
+    <div id="menu-footer">9 VILLAGES · 12 ROADS · 6 OPEN, ALWAYS · 25 QUESTS · 9 TRADE GOODS · 18 PEARLS · 12 SEALS</div>
+  </section>
+
+  <!-- how to play -->
+  <section id="howto" class="card hidden">
+    <div id="howto-title">HOW TO PLAY</div>
+    <div class="howto-row"><b>WASD / arrows</b> walk · <b>drag mouse</b> camera · <b>wheel</b> zoom</div>
+    <div class="howto-row"><b>E</b> turn a sluice wheel, talk, deliver · <b>F</b> mount the horse</div>
+    <div class="howto-row"><b>Shift</b> gallop (stamina) · <b>M</b> full map · <b>L</b> tide ledger</div>
+    <div class="howto-row">Opening a drowned causeway forces you to drown an open one.</div>
+    <div class="howto-row">Finish 6 deliveries before the end of Day 7, or the festival fails.</div>
+    <div class="howto-row"><b>B</b> buy village goods · <b>N</b> sell cargo — cut-off villages pay famine prices ×3.</div>
+    <div class="howto-row">Daily petitions expire at dusk. Earn 9 elder gifts and 12 ledger seals.</div>
+    <button id="btn-how-close">CLOSE</button>
+  </section>
+
+  <!-- end screen -->
+  <section id="endscreen" class="hidden">
+    <div id="end-panel" class="card">
+      <div id="end-kicker">QUEST COMPLETE · THE FESTIVAL OF SIX ROADS</div>
+      <div id="end-title">EVERY VILLAGE FED,<br>ONE ROAD UNDER</div>
+      <div id="end-rows"></div>
+      <div id="end-grade">LEDGER GRADE · A</div>
+      <button id="btn-restart">↻&nbsp; PLAY AGAIN (R)</button>
+    </div>
+  </section>
+</div>
+<script src="vendor/three.min.js"></script>
+<script src="js/logic.js?v=3"></script>
+<script src="js/main.js?v=3"></script>
+</body>
+</html>
