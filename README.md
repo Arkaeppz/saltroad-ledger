@@ -68,9 +68,8 @@ Headless logic proof from any directory: `node main.ts` (exit 0).
 
 1. `screenshots/1-cover.jpg` — title over the living archipelago, law and dilemma
 2. `screenshots/2-play.jpg` — riding an open causeway, HUD and minimap live
-3. `screenshots/3-map.jpg` — the full Saltroad chart, open vs drowned roads
-4. `screenshots/4-sluice.jpg` — the choice: open Velmara's road, name who drowns
-5. `screenshots/5-win.jpg` — quest complete, the tide ledger and grade
+3. `screenshots/4-sluice.jpg` — the choice: open Velmara's road, name who drowns
+4. `screenshots/5-win.jpg` — quest complete, the tide ledger and grade
 
 ## License
 
