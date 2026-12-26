@@ -1,264 +1,201 @@
-// DROWNLEDGER — pure world logic, shared by the browser game and main.ts.
-// The law of this world: exactly six of the twelve causeways stand above
-// water at any moment. Opening a drowned road drowns an open one.
-(function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory();
-  else root.DrownledgerLogic = factory();
-})(typeof self !== 'undefined' ? self : this, function () {
-  'use strict';
+// YEARSUNDER — 1 STEP = 1 YEAR.
+// The law: walking is never free. Every step ages the whole world one year.
+// Villages grow young -> thriving -> ruin, children become elders, quests
+// expire on their year deadline, prices drift by era. Remove the law and
+// there is no game left: distance itself is the currency.
 
-  // Nine villages on nine isles. x/z are world units, pop is villagers,
-  // goods is what the village sells, roof is its house colour.
-  var VILLAGES = [
-    { id: 'marrowgate', name: 'MARROWGATE', x: 0,    z: 26,  r: 17, pop: 64, goods: 'salt & rope',     elder: 'Elder Wren',  roof: 0xb84a32 },
-    { id: 'velmara',    name: 'VELMARA',    x: -52,  z: -6,  r: 15, pop: 42, goods: 'fever herbs',     elder: 'Elder Sella', roof: 0x2e7d6b },
-    { id: 'orinholt',   name: 'ORINHOLT',   x: 50,   z: 8,   r: 15, pop: 37, goods: 'salt pearls',     elder: 'Elder Orin',  roof: 0x7a4a9e },
-    { id: 'pellwick',   name: 'PELLWICK',   x: -34,  z: 44,  r: 14, pop: 48, goods: 'grain & flour',   elder: 'Elder Pell',  roof: 0xc98a2d },
-    { id: 'saffra',     name: 'SAFFRA',     x: 38,   z: 48,  r: 14, pop: 51, goods: 'saffron dye',     elder: 'Elder Saf',   roof: 0xd4a017 },
-    { id: 'brineholm',  name: 'BRINEHOLM',  x: -58,  z: -44, r: 14, pop: 33, goods: 'smoked fish',     elder: 'Elder Brin',  roof: 0x38618c },
-    { id: 'tarnis',     name: 'TARNIS',     x: 6,    z: -34, r: 15, pop: 45, goods: 'timber & tar',    elder: 'Elder Tarn',  roof: 0x5d7a35 },
-    { id: 'lumenfell',  name: 'LUMENFELL',  x: 58,   z: -40, r: 14, pop: 29, goods: 'lamp oil',        elder: 'Elder Lumen', roof: 0xa63d5c },
-    { id: 'ostreva',    name: 'OSTREVA',    x: -8,   z: -72, r: 13, pop: 26, goods: 'oysters',         elder: 'Elder Ost',   roof: 0x4a7a8c }
-  ];
+const WORLD_STEPS = 100; // 100 STEPS = 100 YEARS, one lifetime of walking
 
-  // Twelve causeways. Exactly six start open; the sea keeps that count.
-  var CAUSEWAYS = [
-    { id: 'marrow-pell',   a: 'marrowgate', b: 'pellwick',  open: true  },
-    { id: 'marrow-saffra', a: 'marrowgate', b: 'saffra',    open: true  },
-    { id: 'marrow-orin',   a: 'marrowgate', b: 'orinholt',  open: true  },
-    { id: 'marrow-tarnis', a: 'marrowgate', b: 'tarnis',    open: true  },
-    { id: 'pell-velmara',  a: 'pellwick',   b: 'velmara',   open: false },
-    { id: 'velmara-brine', a: 'velmara',    b: 'brineholm', open: true  },
-    { id: 'brine-ostreva', a: 'brineholm',  b: 'ostreva',   open: false },
-    { id: 'ostreva-tarnis',a: 'ostreva',    b: 'tarnis',    open: false },
-    { id: 'tarnis-lumen',  a: 'tarnis',     b: 'lumenfell', open: false },
-    { id: 'lumen-orin',    a: 'lumenfell',  b: 'orinholt',  open: true  },
-    { id: 'saffra-orin',   a: 'saffra',     b: 'orinholt',  open: false },
-    { id: 'velmara-tarnis',a: 'velmara',    b: 'tarnis',    open: false }
-  ];
+const VILLAGES = [
+  { id: "mira-mill", name: "MILLBROOK", x: 0.30, y: 0.34, hue: 42, trade: "flour",
+    eras: ["a waterwheel and six roofs", "a mill town of stone bridges", "a broken wheel in ivy"] },
+  { id: "velmere", name: "VELMERE", x: 0.16, y: 0.62, hue: 200, trade: "pearls",
+    eras: ["fishing huts on stilts", "a pearl port with tall masts", "silted docks, gulls only"] },
+  { id: "orinholt", name: "ORINHOLT", x: 0.52, y: 0.22, hue: 96, trade: "timber",
+    eras: ["a lumber camp in young pines", "sawmills and a bell tower", "stumps under old forest"] },
+  { id: "saffron", name: "SAFFRON REACH", x: 0.68, y: 0.48, hue: 32, trade: "saffron",
+    eras: ["purple crocus rows, one barn", "gold-roofed spice market", "wild crocus, no hands left"] },
+  { id: "kestrel", name: "KESTREL HEIGHT", x: 0.84, y: 0.26, hue: 262, trade: "falcons",
+    eras: ["a watch post above the clouds", "falcon towers and banners", "a roost of wild kestrels"] },
+  { id: "dunmarsh", name: "DUNMARSH", x: 0.44, y: 0.70, hue: 150, trade: "peat & herbs",
+    eras: ["reed huts and herb gardens", "canals, apothecaries, lanterns", "the marsh takes it back"] },
+  { id: "emberly", name: "EMBERLY", x: 0.78, y: 0.72, hue: 12, trade: "ironwork",
+    eras: ["one forge, smoke over the hill", "a smithing city that never cools", "cold chimneys, rust gardens"] },
+  { id: "paleford", name: "PALEFORD", x: 0.24, y: 0.80, hue: 220, trade: "salt",
+    eras: ["salt pans white as paper", "caravans at the white ford", "cracked pans, salt ghosts"] },
+  { id: "thistledown", name: "THISTLEDOWN", x: 0.60, y: 0.82, hue: 320, trade: "wool",
+    eras: ["sheep bells and low fences", "looms in every window", "thistles through the loom sheds"] },
+];
 
-  var OPEN_ALWAYS = 6;
-  var DAYS = 7;
+const LANDMARKS = [
+  "The First Milestone", "Widow's Bell", "The Sunken Chapel", "Old King's Stair",
+  "The Hollow Oak", "Mirror Tarn", "The Nine Stones", "Pilgrim's Rest",
+  "The Ashen Bridge", "Larkspire", "The Drowned Orchard", "Century Gate",
+];
 
-  // Six deliveries, one per chapter, ending in the Festival of Six Roads.
-  var QUESTS = [
-    { chapter: 'THE FEVER ROAD', item: 'fever medicine', from: 'marrowgate', to: 'velmara',
-      brief: 'Carry the fever medicine to VELMARA.',
-      why: 'No open road reaches Velmara. Open one — and choose which road drowns.' },
-    { chapter: 'GRAIN FOR THE CUT-OFF', item: 'winter grain', from: 'pellwick', to: 'orinholt',
-      brief: 'Carry winter grain from PELLWICK to ORINHOLT.',
-      why: 'Whichever road you drowned, someone is hungry behind it now.' },
-    { chapter: 'THE WEDDING BELL', item: 'wedding bell', from: 'saffra', to: 'lumenfell',
-      brief: 'Carry the wedding bell from SAFFRA to LUMENFELL.',
-      why: 'A wedding waits on your roads, Warden. So does everyone you cut off.' },
-    { chapter: 'OIL FOR THE LIGHT', item: 'lighthouse oil', from: 'lumenfell', to: 'ostreva',
-      brief: 'Carry lighthouse oil from LUMENFELL to OSTREVA.',
-      why: 'The far light is dark. The sea will take a road for this one too.' },
-    { chapter: 'SEED BEFORE THE RAINS', item: 'seed grain', from: 'tarnis', to: 'brineholm',
-      brief: 'Carry seed grain from TARNIS to BRINEHOLM.',
-      why: 'Planting cannot wait for the tide to change its mind. It never does.' },
-    { chapter: 'THE FESTIVAL ROAD', item: 'festival lanterns', from: 'velmara', to: 'marrowgate',
-      brief: 'Bring the festival lanterns from VELMARA home to MARROWGATE.',
-      why: 'One last road to choose. Then every village eats together — almost.' }
-  ];
+// NPCs age with the world: age = startAge + worldYear. Dialogue changes by life stage.
+const NPCS = [
+  { name: "Mira", village: "mira-mill", startAge: 7, role: "miller's daughter",
+    lines: ["When I grow up the wheel will be mine!", "The mill stands because you came. I run it now.", "My grandchildren ask who the walker was."] },
+  { name: "Old Tam", village: "velmere", startAge: 61, role: "pearl diver",
+    lines: ["Sixty years I dove. The pearls remember.", "My son dives now. I mend nets and tell lies.", "Tam's chair sits empty by the dock."] },
+  { name: "Sister Wren", village: "dunmarsh", startAge: 24, role: "herb keeper",
+    lines: ["Feverroot only blooms in year twelve. Hurry.", "The apothecary is mine. Prices rise, so do I.", "Wren's garden grows wild, still healing strangers."] },
+  { name: "Bram", village: "emberly", startAge: 16, role: "forge apprentice",
+    lines: ["Master says a blade takes a year. Mine took nine.", "Every sword in the valley bears my mark now.", "Bram's forge is cold. His blades are not."] },
+  { name: "Ilsa", village: "kestrel", startAge: 11, role: "falconer",
+    lines: ["My kestrel flies faster than your feet, walker.", "I train the tower falcons. None outfly time.", "Ilsa's birds still circle the empty tower."] },
+  { name: "Noor", village: "saffron", startAge: 33, role: "spice merchant",
+    lines: ["Saffron is dearer every year you wander.", "You walk, prices climb. That is the whole law.", "Noor's ledger outlived her market."] },
+];
 
-  // Twelve elder errands between the chapters: small cargo, real reward.
-  // Talk to the sending elder to accept, the receiving elder to deliver;
-  // each pays one salt pearl and one reputation with the receiver.
-  var ERRANDS = [
-    { item: 'a jar of marrowgate salt', from: 'marrowgate', to: 'pellwick' },
-    { item: 'pellwick flour for the shrine', from: 'pellwick', to: 'saffra' },
-    { item: 'saffron dye for festival banners', from: 'saffra', to: 'orinholt' },
-    { item: 'a string of salt pearls', from: 'orinholt', to: 'lumenfell' },
-    { item: 'lamp wicks, trimmed and oiled', from: 'lumenfell', to: 'tarnis' },
-    { item: 'tarnis tar for the sluice gates', from: 'tarnis', to: 'marrowgate' },
-    { item: 'fever herbs, dried', from: 'velmara', to: 'brineholm' },
-    { item: 'smoked fish for the road crews', from: 'brineholm', to: 'ostreva' },
-    { item: 'ostreva oysters on ice', from: 'ostreva', to: 'tarnis' },
-    { item: 'a wedding garland', from: 'saffra', to: 'marrowgate' },
-    { item: 'grain seed for the high field', from: 'pellwick', to: 'velmara' },
-    { item: 'the warden\'s own lantern, mended', from: 'lumenfell', to: 'marrowgate' }
-  ];
+// 48 quests, every one with a hard year deadline. Walk too far elsewhere and
+// the quest does not wait: it expires, and the world remembers.
+const QUEST_SEEDS = [
+  ["Save Mira's mill before the flood year", "mira-mill", 40],
+  ["Carry feverroot to Velmere", "velmere", 12],
+  ["Bring timber for Orinholt's bell tower", "orinholt", 25],
+  ["Deliver saffron before the market closes", "saffron", 30],
+  ["Return Ilsa's lost kestrel", "kestrel", 9],
+  ["Drain Dunmarsh canal before the rot", "dunmarsh", 18],
+  ["Quench Emberly's runaway forge", "emberly", 22],
+  ["Salt for Paleford's winter stores", "paleford", 15],
+  ["Shear Thistledown's last flock", "thistledown", 35],
+  ["Ring Widow's Bell for the drowned", "velmere", 50],
+  ["Plant the Hollow Oak's acorn", "orinholt", 60],
+  ["Escort Noor's caravan to Paleford", "paleford", 28],
+  ["Mend the Ashen Bridge planks", "emberly", 44],
+  ["Teach Mira the mill accounts", "mira-mill", 20],
+  ["Dive for Tam's lost pearl", "velmere", 8],
+  ["Gather crocus before first frost", "saffron", 11],
+  ["Light Larkspire for the pilgrims", "kestrel", 55],
+  ["Brew Wren's fever cure", "dunmarsh", 13],
+  ["Forge Bram's master blade", "emberly", 26],
+  ["Wool for the Century Gate banners", "thistledown", 70],
+  ["Chart Mirror Tarn's shore", "dunmarsh", 33],
+  ["Raise the Sunken Chapel bell", "velmere", 66],
+  ["Count the Nine Stones at solstice", "kestrel", 48],
+  ["Harvest the Drowned Orchard", "mira-mill", 38],
+  ["Stock Pilgrim's Rest for winter", "orinholt", 17],
+  ["Bless the First Milestone", "paleford", 5],
+  ["Carry letters to a girl now grown", "thistledown", 45],
+  ["Pay Noor's debt before interest doubles", "saffron", 19],
+  ["Save the loom sheds from moths", "thistledown", 52],
+  ["Reopen the salt road", "paleford", 41],
+  ["Train a falcon for the tower", "kestrel", 29],
+  ["Stockpile peat before the long cold", "dunmarsh", 57],
+  ["Cool the iron before it cracks", "emberly", 14],
+  ["Sow saffron on new ground", "saffron", 63],
+  ["Rebuild Millbrook's wheel", "mira-mill", 75],
+  ["Net the pearl beds one last time", "velmere", 80],
+  ["Fell the widow pine", "orinholt", 36],
+  ["Weave a shroud for Old Tam", "velmere", 24],
+  ["Map the marsh paths", "dunmarsh", 31],
+  ["Sharpen every blade in Emberly", "emberly", 68],
+  ["Sing at the Century Gate", "kestrel", 99],
+  ["Bury the walker's first boots", "paleford", 90],
+  ["Name Mira's granddaughter", "mira-mill", 85],
+  ["Light every lantern in Dunmarsh", "dunmarsh", 72],
+  ["Sell the last saffron harvest", "saffron", 88],
+  ["Ring every village bell once", "orinholt", 95],
+  ["Walk the whole ring road", "thistledown", 100],
+  ["Leave a legacy worth inheriting", "kestrel", 100],
+];
 
-  // Seven daily petitions: one village begs, one deadline, named reward.
-  // Accept from the sender elder, deliver to the petitioner before the
-  // day ends; a missed petition costs reputation with the petitioner.
-  var PETITIONS = [
-    { day: 1, item: 'a midwife\'s kit', from: 'marrowgate', to: 'pellwick', reward: 3 },
-    { day: 2, item: 'saffron for a christening', from: 'saffra', to: 'orinholt', reward: 4 },
-    { day: 3, item: 'lamp oil for the night watch', from: 'lumenfell', to: 'tarnis', reward: 4 },
-    { day: 4, item: 'smoked fish for the sluice crews', from: 'brineholm', to: 'velmara', reward: 5 },
-    { day: 5, item: 'oysters for the elder\'s table', from: 'ostreva', to: 'marrowgate', reward: 5 },
-    { day: 6, item: 'fever herbs for the ferry house', from: 'velmara', to: 'saffra', reward: 6 },
-    { day: 7, item: 'pearls for the festival crown', from: 'orinholt', to: 'marrowgate', reward: 8 }
-  ];
+const QUESTS = QUEST_SEEDS.map(([title, village, deadline], i) => ({
+  id: i + 1, title, village, deadlineYear: deadline,
+  reward: 40 + ((i * 37) % 160),
+}));
 
-  // Twelve road contracts: one named job nailed to each causeway's
-  // midpoint shrine. Ride an OPEN road to its shrine and press C to
-  // work it — re-lay planks, clear eelgrass, re-hang lanterns. A
-  // drowned road's contract cannot be worked until you raise it,
-  // so the law prices even the side work. Each pays pearls once.
-  var CONTRACTS = [
-    { road: 'marrow-pell',   name: 'Re-lay the Pellwick Planks', reward: 2 },
-    { road: 'marrow-saffra', name: 'Re-hang the Saffra Lanterns', reward: 2 },
-    { road: 'marrow-orin',   name: 'Scrub the Pearl-Bed Rails', reward: 3 },
-    { road: 'marrow-tarnis', name: 'Tar the Tarnis Arch Ribs', reward: 3 },
-    { road: 'pell-velmara',  name: 'Clear Eelgrass off the Fever Road', reward: 3 },
-    { road: 'velmara-brine', name: 'Salt the Brineholm Causeway', reward: 2 },
-    { road: 'brine-ostreva', name: 'Raise the Oyster Beds Markers', reward: 4 },
-    { road: 'ostreva-tarnis',name: 'Mend the Listening Arch Rope', reward: 4 },
-    { road: 'tarnis-lumen',  name: 'Oil the Lumenfell Road Lamps', reward: 3 },
-    { road: 'lumen-orin',    name: 'Polish the Pearl Road Bells', reward: 3 },
-    { road: 'saffra-orin',   name: 'Dye the Festival Causeway Flags', reward: 4 },
-    { road: 'velmara-tarnis',name: 'Cut Back the Fever-Herb Banks', reward: 4 }
-  ];
+function eraOf(year) {
+  if (year < 34) return 0;
+  if (year < 67) return 1;
+  return 2;
+}
+const ERA_NAMES = ["YOUNG", "THRIVING", "RUIN & LEGACY"];
 
-  // Nine elder gifts, earned at reputation +1 with that village.
-  var GIFTS = [
-    { village: 'marrowgate', name: 'Gilded Saddlebags', effect: '+4 cargo' },
-    { village: 'velmara', name: 'Herbalist\'s Charm', effect: 'stamina drains half' },
-    { village: 'orinholt', name: 'Pearl Counter\'s Scale', effect: 'sell prices +1' },
-    { village: 'pellwick', name: 'Iron Horseshoes', effect: 'gallop faster' },
-    { village: 'saffra', name: 'Saffron Banner', effect: 'villagers cheer the Warden' },
-    { village: 'brineholm', name: 'Smoked-Fish Rations', effect: 'stamina refills faster' },
-    { village: 'tarnis', name: 'Tarred Raincloak', effect: 'squalls cannot slow you' },
-    { village: 'lumenfell', name: 'Tide Lantern', effect: 'your light reaches farther' },
-    { village: 'ostreva', name: 'Oyster Knife', effect: 'pearls shine through fog' }
-  ];
+// Trade prices drift by era: scarcity is what your walking creates.
+function priceOf(village, year) {
+  const base = 10 + (village.name.length * 3) % 17;
+  return Math.round(base * [1, 1.8, 3.4][eraOf(year)]);
+}
 
-  // Twelve ledger seals: named honours for named deeds.
-  var SEALS = [
-    'First Choosing', 'Six Roads Kept', 'No Village Forgotten',
-    'Pearl Diver', 'Errand Friend', 'Petition Keeper',
-    'Salt Merchant', 'Famine Runner', 'Kinder Ledger',
-    'Horse of the Causeways', 'Festival Bringer', 'Warden Remembered'
-  ];
+function npcAge(npc, year) { return npc.startAge + year; }
+function npcLine(npc, year) {
+  const age = npcAge(npc, year);
+  return age < 30 ? npc.lines[0] : age < 65 ? npc.lines[1] : npc.lines[2];
+}
 
-  var LANDMARKS = [
-    'The Drowned Bell', 'Warden\'s Rest', 'Sluice of First Choosing',
-    'Pearl Beds of Orin', 'The Leaning Windmill', 'Gullspire Rock',
-    'Old Festival Green', 'The Salt Stairs', 'Marrowgate Lighthouse',
-    'Widow\'s Causeway Stone', 'The Listening Arch', 'Eelgrass Chapel'
-  ];
-
-  function villageById(id) {
-    for (var i = 0; i < VILLAGES.length; i++) if (VILLAGES[i].id === id) return VILLAGES[i];
-    return null;
-  }
-  function causewayById(id) {
-    for (var i = 0; i < CAUSEWAYS.length; i++) if (CAUSEWAYS[i].id === id) return CAUSEWAYS[i];
-    return null;
-  }
-  function freshRoads() {
-    return CAUSEWAYS.map(function (c) { return { id: c.id, a: c.a, b: c.b, open: c.open }; });
-  }
-  function openCount(roads) {
-    return roads.filter(function (r) { return r.open; }).length;
-  }
-  // Villages reachable from Marrowgate over open roads.
-  function connectedSet(roads) {
-    var seen = { marrowgate: true }, queue = ['marrowgate'];
-    while (queue.length) {
-      var cur = queue.shift();
-      roads.forEach(function (r) {
-        if (!r.open) return;
-        var next = r.a === cur ? r.b : (r.b === cur ? r.a : null);
-        if (next && !seen[next]) { seen[next] = true; queue.push(next); }
-      });
-    }
-    return seen;
-  }
-  function populationSplit(roads) {
-    var seen = connectedSet(roads), connected = 0, cutOff = 0;
-    VILLAGES.forEach(function (v) {
-      if (seen[v.id]) connected += v.pop; else cutOff += v.pop;
-    });
-    return { connected: connected, cutOff: cutOff, seen: seen };
-  }
-  function routeExists(roads, fromId, toId) {
-    var seen = {}, queue = [fromId];
-    seen[fromId] = true;
-    while (queue.length) {
-      var cur = queue.shift();
-      if (cur === toId) return true;
-      roads.forEach(function (r) {
-        if (!r.open) return;
-        var next = r.a === cur ? r.b : (r.b === cur ? r.a : null);
-        if (next && !seen[next]) { seen[next] = true; queue.push(next); }
-      });
-    }
-    return false;
-  }
-  // The law itself: raise `raiseId`, drown `drownId`. Refuses anything
-  // that would break the invariant of exactly six open roads.
-  function applyChoice(roads, raiseId, drownId) {
-    var raise = null, drown = null;
-    roads.forEach(function (r) {
-      if (r.id === raiseId) raise = r;
-      if (r.id === drownId) drown = r;
-    });
-    if (!raise || !drown || raise === drown) return { ok: false, error: 'unknown road' };
-    if (raise.open) return { ok: false, error: 'road already open' };
-    if (!drown.open) return { ok: false, error: 'road already drowned' };
-    raise.open = true;
-    drown.open = false;
-    if (openCount(roads) !== OPEN_ALWAYS) {
-      raise.open = false; drown.open = true;
-      return { ok: false, error: 'the sea keeps six roads' };
-    }
-    return { ok: true, raised: raise, drowned: drown };
-  }
-  // What drowning this road would cost, for the dilemma card.
-  function drownCost(roads, roadId) {
-    var copy = roads.map(function (r) {
-      return { id: r.id, a: r.a, b: r.b, open: r.id === roadId ? false : r.open };
-    });
-    var before = populationSplit(roads), after = populationSplit(copy);
-    var newlyCut = VILLAGES.filter(function (v) {
-      return before.seen[v.id] && !after.seen[v.id];
-    });
-    return {
-      newlyCut: newlyCut,
-      villagersCut: after.cutOff - before.cutOff,
-      goodsLost: newlyCut.map(function (v) { return v.goods; })
-    };
-  }
-  function roadLabel(road) {
-    return villageById(road.a).name + ' — ' + villageById(road.b).name;
-  }
-  // Trade: buy a village's goods for pearls, sell where the road network
-  // makes them scarce. Cut-off buyers pay famine prices; distance pays.
-  function tradePrice(roads, fromId, toId, reputation) {
-    if (fromId === toId) return 2;
-    var A = villageById(fromId), B = villageById(toId);
-    var dist = Math.hypot(B.x - A.x, B.z - A.z);
-    var seen = connectedSet(roads);
-    var price = 3 + Math.floor(dist / 28);
-    if (!seen[toId]) price *= 3;
-    else if ((reputation || 0) > 0) price = Math.max(3, Math.round(price * 0.8));
-    else if ((reputation || 0) < 0) price = Math.round(price * 1.5);
-    return price;
-  }
-
-  // End grade: deliveries, connected villagers, pearls, and the wider
-  // ledger (errands, petitions, seals) all count.
-  function ledgerGrade(deliveries, connectedPop, pearls, extra) {
-    var score = deliveries * 100 + connectedPop + pearls * 4 + (extra || 0);
-    if (deliveries >= 6 && score >= 980) return 'S';
-    if (deliveries >= 6 && score >= 900) return 'A';
-    if (deliveries >= 6) return 'B';
-    if (deliveries >= 4) return 'C';
-    return 'D';
-  }
-
+function newGame() {
   return {
-    VILLAGES: VILLAGES, CAUSEWAYS: CAUSEWAYS, QUESTS: QUESTS, ERRANDS: ERRANDS,
-    PETITIONS: PETITIONS, CONTRACTS: CONTRACTS, GIFTS: GIFTS, SEALS: SEALS, tradePrice: tradePrice,
-    LANDMARKS: LANDMARKS, OPEN_ALWAYS: OPEN_ALWAYS, DAYS: DAYS,
-    villageById: villageById, causewayById: causewayById,
-    freshRoads: freshRoads, openCount: openCount,
-    connectedSet: connectedSet, populationSplit: populationSplit,
-    routeExists: routeExists, applyChoice: applyChoice,
-    drownCost: drownCost, roadLabel: roadLabel, ledgerGrade: ledgerGrade
+    year: 0, stepsLeft: WORLD_STEPS, hero: { x: 0.42, y: 0.52 },
+    mount: false, gold: 60, done: new Set(), expired: new Set(),
+    log: ["Year 0. One hundred steps. One hundred years."],
   };
-});
+}
+
+// THE LAW, applied literally: one step taken = one year passed, everywhere.
+function step(state, dx, dy) {
+  if (state.stepsLeft <= 0) return state;
+  const stride = state.mount ? 1.8 : 1; // a horse covers ground, not time
+  state.hero.x = Math.min(0.97, Math.max(0.03, state.hero.x + dx * 0.012 * stride));
+  state.hero.y = Math.min(0.95, Math.max(0.05, state.hero.y + dy * 0.016 * stride));
+  state.year += 1;
+  state.stepsLeft -= 1;
+  for (const q of QUESTS) {
+    if (!state.done.has(q.id) && !state.expired.has(q.id) && state.year > q.deadlineYear) {
+      state.expired.add(q.id);
+      state.log.push(`Year ${state.year}: "${q.title}" expired unwalked.`);
+    }
+  }
+  return state;
+}
+
+function completeQuest(state, questId) {
+  const q = QUESTS.find((v) => v.id === questId);
+  if (!q || state.done.has(q.id) || state.expired.has(q.id) || state.year > q.deadlineYear) return false;
+  state.done.add(q.id);
+  state.gold += q.reward;
+  state.log.push(`Year ${state.year}: "${q.title}" kept. +${q.reward} gold.`);
+  return true;
+}
+
+// The priced dilemma, computed from live state — never narration.
+function millDilemma(state) {
+  const mira = NPCS[0];
+  const detour = 18;
+  return {
+    detourSteps: detour,
+    miraNow: npcAge(mira, state.year),
+    miraAfter: npcAge(mira, state.year + detour),
+    millFloodYear: 40,
+    millSaved: state.year + detour <= 40,
+    stepsLeftAfter: state.stepsLeft - detour,
+  };
+}
+
+// Ending: the legacy is graded on the world you leave behind.
+function legacyScore(state) {
+  const kept = state.done.size, lost = state.expired.size;
+  const thriving = VILLAGES.filter(() => eraOf(state.year) === 1).length;
+  return {
+    questsKept: kept, questsExpired: lost,
+    score: kept * 120 - lost * 35 + state.gold + thriving * 25,
+    title: kept >= 30 ? "THE CENTURY WALKER" : kept >= 18 ? "KEEPER OF YEARS"
+      : kept >= 8 ? "A NAME IN THE LEDGER" : "DUST ON THE ROAD",
+  };
+}
+
+function breadth() {
+  return {
+    villages: VILLAGES.length, eras: VILLAGES.length * 3,
+    quests: QUESTS.length, landmarks: LANDMARKS.length, npcs: NPCS.length,
+  };
+}
+
+// Dual runtime: browser classic script (file:// safe) + Node require for main.ts.
+const YEARSUNDER_LOGIC = { WORLD_STEPS, VILLAGES, LANDMARKS, NPCS, QUESTS, ERA_NAMES,
+  eraOf, priceOf, npcAge, npcLine, newGame, step, completeQuest, millDilemma,
+  legacyScore, breadth };
+if (typeof module !== "undefined" && module.exports) module.exports = YEARSUNDER_LOGIC;
+if (typeof window !== "undefined") window.YEARSUNDER_LOGIC = YEARSUNDER_LOGIC;

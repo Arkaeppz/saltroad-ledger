@@ -1,92 +1,51 @@
-// DROWNLEDGER — headless entry point.
-// The playable game is game/index.html (offline, no build step).
-// This file proves the world logic from any working directory:
-// exactly six of twelve causeways open, opening one drowns another,
-// quests are routable only over open roads, and the ledger grades.
-// Run: node main.ts   (exit 0 = every invariant holds)
-import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
+// YEARSUNDER headless proof — runs from anywhere, including outside the repo.
+// Proves the law in code: 100 steps = 100 years, quests expire on deadline,
+// NPCs age, prices drift by era, the dilemma arithmetic is live state.
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+import { createRequire } from "node:module";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const require = createRequire(import.meta.url);
-const L = require(join(here, 'game', 'js', 'logic.js'));
+const logic = createRequire(import.meta.url)(join(here, "game", "js", "logic.js"));
 
-let failures = 0;
-function check(name: string, ok: boolean, detail = ''): void {
-  console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`);
-  if (!ok) failures += 1;
+const { newGame, step, completeQuest, millDilemma, legacyScore, breadth,
+  eraOf, npcAge, priceOf, VILLAGES, QUESTS, NPCS } = logic;
+
+function assert(cond: boolean, msg: string) {
+  if (!cond) { console.error("FAIL:", msg); process.exit(1); }
+  console.log("ok —", msg);
 }
 
-check('nine villages', L.VILLAGES.length === 9);
-check('twelve causeways', L.CAUSEWAYS.length === 12);
-check('six quests', L.QUESTS.length === 6);
-check('twelve landmarks', L.LANDMARKS.length === 12);
-check('twelve elder errands', L.ERRANDS.length === 12);
-check('seven daily petitions', L.PETITIONS.length === 7 &&
-  L.PETITIONS.every((p: { day: number }, i: number) => p.day === i + 1));
-check('nine elder gifts, twelve ledger seals',
-  L.GIFTS.length === 9 && L.SEALS.length === 12);
-check('twelve road contracts, one per causeway',
-  L.CONTRACTS.length === 12 &&
-  L.CONTRACTS.every((c: { road: string; reward: number }) =>
-    L.causewayById(c.road) && c.reward >= 2));
-check('37 quests in total',
-  L.QUESTS.length + L.ERRANDS.length + L.PETITIONS.length +
-  L.CONTRACTS.length === 37);
-check('every errand runs village to village',
-  L.ERRANDS.every((e: { from: string; to: string }) =>
-    e.from !== e.to && L.villageById(e.from) && L.villageById(e.to)));
+const b = breadth();
+assert(b.villages === 9 && b.eras === 27, `9 villages x 3 eras (${b.eras} era states)`);
+assert(b.quests === 48, `48 quests, every one with a year deadline`);
+assert(b.landmarks === 12, `12 landmarks`);
+assert(QUESTS.every((q: any) => q.deadlineYear >= 1 && q.deadlineYear <= 100),
+  "all quest deadlines inside the century");
 
-const roads = L.freshRoads();
-check('exactly six roads open at dawn', L.openCount(roads) === 6,
-  `${L.openCount(roads)}/12 open`);
+const s = newGame();
+const d0 = millDilemma(s);
+assert(d0.detourSteps === 18 && d0.miraNow === 7 && d0.miraAfter === 25,
+  `dilemma arithmetic live: 18 steps, Mira 7 -> 25, mill flood year ${d0.millFloodYear}`);
 
-const split0 = L.populationSplit(roads);
-check('Velmara starts cut off (chapter 1 dilemma)',
-  !L.routeExists(roads, 'marrowgate', 'velmara'),
-  `connected ${split0.connected}, cut off ${split0.cutOff}`);
+for (let i = 0; i < 23; i++) step(s, 1, 0);
+assert(s.year === 23 && s.stepsLeft === 77, "23 steps taken = year 23, 77 steps left");
+assert(npcAge(NPCS[0], s.year) === 30, "Mira aged 7 -> 30 while you walked");
+assert(s.expired.size > 0, `${s.expired.size} quests expired unwalked by year 23`);
+assert(completeQuest(s, 1) === true, "Mira's mill quest kept before its year-40 deadline");
 
-// The law: open Pellwick–Velmara, drown Marrowgate–Orinholt.
-const cost = L.drownCost(roads, 'marrow-orin');
-check('drowning Marrowgate–Orinholt names its losers',
-  cost.newlyCut.map((v: { name: string }) => v.name).join('+') === 'ORINHOLT+LUMENFELL',
-  `${cost.villagersCut} villagers, goods: ${cost.goodsLost.join(', ')}`);
-const choice = L.applyChoice(roads, 'pell-velmara', 'marrow-orin');
-check('choice applies', choice.ok === true);
-check('still exactly six open after the choice', L.openCount(roads) === 6);
-check('medicine road now runs Marrowgate → Velmara',
-  L.routeExists(roads, 'marrowgate', 'velmara'));
-check('Orinholt now cut off — the named loser pays',
-  !L.routeExists(roads, 'marrowgate', 'orinholt'));
+const p0 = priceOf(VILLAGES[3], 0), p2 = priceOf(VILLAGES[3], 90);
+assert(p2 > p0, `saffron price drifts by era: ${p0} young -> ${p2} ruin`);
+assert(eraOf(0) === 0 && eraOf(50) === 1 && eraOf(100) === 2, "young / thriving / ruin eras");
 
-// Refusals keep the invariant.
-check('cannot open an open road',
-  L.applyChoice(roads, 'pell-velmara', 'marrow-pell').ok === false);
-check('cannot drown a drowned road',
-  L.applyChoice(roads, 'saffra-orin', 'marrow-orin').ok === false);
-check('invariant survives refusals', L.openCount(roads) === 6);
+const s2 = newGame();
+s2.mount = true;
+const x0 = s2.hero.x;
+step(s2, 1, 0);
+assert(s2.year === 1 && s2.hero.x - x0 > 0.012, "horse covers ground, not time: still 1 step = 1 year");
 
-// Every quest pair is connectable by some sequence of choices:
-// each destination has at least two causeways, so no village is a dead end.
-for (const q of L.QUESTS) {
-  const degree = L.CAUSEWAYS.filter(
-    (c: { a: string; b: string }) => c.a === q.to || c.b === q.to).length;
-  check(`quest target ${q.to} reachable in principle`, degree >= 2,
-    `${degree} causeways, item: ${q.item}`);
-}
-
-check('trade pays famine prices in cut-off villages',
-  L.tradePrice(roads, 'marrowgate', 'orinholt', 0) >=
-  L.tradePrice(L.freshRoads(), 'marrowgate', 'orinholt', 0) * 2,
-  `cut-off ${L.tradePrice(roads, 'marrowgate', 'orinholt', 0)} pearls vs ` +
-  `connected ${L.tradePrice(L.freshRoads(), 'marrowgate', 'orinholt', 0)}`);
-
-check('ledger grade rewards a full, connected ledger',
-  L.ledgerGrade(6, 340, 18) === 'S' && L.ledgerGrade(6, 274, 0) === 'B' &&
-  L.ledgerGrade(2, 200, 3) === 'D');
-
-console.log(failures === 0
-  ? '\nDROWNLEDGER logic: all invariants hold. 1 opened = 1 drowned, 6 of 12, always.'
-  : `\n${failures} invariant(s) FAILED`);
-process.exit(failures === 0 ? 0 : 1);
+for (let i = 0; i < 77; i++) step(s, 0, 1);
+assert(s.year === 100 && s.stepsLeft === 0, "100 STEPS = 100 YEARS, exactly");
+const leg = legacyScore(s);
+console.log(`legacy: ${leg.title}, kept ${leg.questsKept}, expired ${leg.questsExpired}, score ${leg.score}`);
+console.log("YEARSUNDER proof complete: the law holds in code, not just on the cover.");

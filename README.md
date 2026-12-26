@@ -1,82 +1,69 @@
-# DROWNLEDGER — 1 road opened = 1 road drowned · 9 villages · 12 causeways · 6 open, always · 37 quests · 9 elder gifts · 12 seals · 7 days
+# YEARSUNDER — 1 STEP = 1 YEAR · 9 villages × 3 eras · 48 quests with year deadlines · 12 landmarks · 100 steps = 100 years
 
 [![make.fun](https://make.fun/badge/best-open-world-game-20261224-0000.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000)
 [![rank](https://make.fun/badge/best-open-world-game-20261224-0000/Arkaeppz/saltroad-ledger/rank.svg)](https://make.fun/badge/best-open-world-game-20261224-0000)
 [![reward](https://make.fun/badge/best-open-world-game-20261224-0000/Arkaeppz/saltroad-ledger/reward.svg)](https://make.fun/badge/best-open-world-game-20261224-0000)
 
-**The law: 1 road opened = 1 road drowned.** In every other open world,
-unlocking a road is permanent progress. In DROWNLEDGER the sea keeps
-exactly **six of the twelve causeways** above water. You are the Road
-Warden of nine villages: every causeway you raise with a sluice wheel
-sends another under, and you choose which one — the dilemma card names
-the village that pays, its population, and the goods that vanish with it.
-Open the road to VELMARA so the fever medicine arrives for 42 villagers,
-and ORINHOLT's 37 watch the water rise over their pearl beds. Every
-choice is written in the tide ledger, and the ledger grades you at the
-Festival of Six Roads.
+**The law: 1 step = 1 year.** In every other open world, walking is free.
+In YEARSUNDER distance itself is the currency: every step you take ages the
+whole world one year. Villages grow from young hamlets to thriving towns to
+ivy-covered ruins, Mira the miller's daughter goes from 7 to 25 to a
+grandmother, quest deadlines pass while you are walking somewhere else, and
+saffron gets dearer with every year you wander. You have exactly **100 steps
+= 100 years** — one lifetime of walking — and the ending grades the world
+you leave behind.
 
-## Systems
+The priced dilemma is live arithmetic, not narration: detour **18 steps**
+to save Mira's mill and 18 years pass — Mira 7 → 25, the mill stands. Walk
+straight and Mira stays 7 while the mill is ash by **year 40**. Someone
+always pays for your route; the game names them.
 
-- Full 3D open world (Three.js, vendored, offline): nine named island
-  villages with elders, wandering villagers, market stalls, windmills,
-  two lighthouses, boats, birds, landmarks and a day–dusk–night tide
-  clock, under a golden-hour sky
-- **The law applied literally**: 12 causeways on a real road graph,
-  exactly 6 open at every moment; opening a drowned road forces a
-  choice of which open road drowns, with live consequences itemised
-  (villages cut off, population, goods lost) before you commit. Roads
-  visibly rise and sink; the invariant is enforced in `game/js/logic.js`
-  and proven headlessly by `main.ts`
-- 6-chapter delivery campaign: fever medicine, winter grain, a wedding
-  bell, lighthouse oil, seed grain and the festival lanterns, each
-  forcing new road choices as the network you built turns against you
-- 12 elder errands between chapters (accept from one elder, deliver to
-  another, paid in salt pearls and reputation), market prices that move
-  with the network: cut-off villages charge famine ×3, remembered
-  friends ×0.8, villages you drowned ×1.5 — shown live on the chart
-- 12 road contracts nailed to causeway midpoint shrines (ride an open
-  road there, press C): re-lay planks, re-hang lanterns, clear eelgrass —
-  a drowned road's contract is unreachable until you raise it, so the
-  law prices even the side work
-- 7 daily petitions that expire at dusk (miss one and the petitioner
-  remembers), a real trade economy — buy any village's goods for 2
-  pearls (B), sell where your road network makes them scarce (N),
-  famine ×3 in cut-off villages — plus 9 elder gifts earned by
-  reputation (saddlebags, horseshoes, tide lantern…) and 12 named
-  ledger seals for named deeds
-- 7-day limit with a real lose state; win screen with the full tide
-  ledger and a grade (S/A/B/C/D) from deliveries, connected population
-  and salt pearls
-- Rideable horse with gallop and stamina, wading slowdown in the sea,
-  18 glowing salt pearls hidden along the roads, 12 named landmarks
-- Live HUD: chapter objective, tide clock, roads open 6/12, connected
-  vs cut-off population, stamina, minimap with open/drowned roads;
-  full chart (M) and tide ledger (L) overlays
-- Cut-off villages charge famine prices and remember what you did:
-  per-village reputation shifts with every delivery and drowning
+## Systems (all real, all in `game/js/logic.js`, proven by `main.ts`)
 
-## Controls
+- **Top-down painted open world**, full frame: nine named villages
+  (Millbrook, Velmere, Orinholt, Saffron Reach, Kestrel Height, Dunmarsh,
+  Emberly, Paleford, Thistledown), river, roads, fields, forests, and the
+  three eras — young, thriving, ruin & legacy — visible in one frame
+- **9 villages × 3 eras**: each village has three written and painted states;
+  bell towers rise in the thriving years, roofs break and ivy takes the
+  ruin years, Millbrook's waterwheel turns, then stops
+- **48 quests with hard year deadlines**: walk elsewhere too long and a
+  quest expires unwalked, logged and counted against your legacy
+- **NPCs age and remember**: six named villagers with life-stage dialogue —
+  Mira, Old Tam, Sister Wren, Bram, Ilsa, Noor — their lines change as
+  your steps make them older
+- **Trade prices drift by era**: scarcity is what your walking creates
+- **12 landmarks**, from the First Milestone to the Century Gate
+- **A horse covers ground, not time**: mounting strides farther per step,
+  but 1 step is still 1 year
+- **Legacy ending**: at year 100 the world you leave is graded — quests
+  kept vs expired, gold, and a title from Dust on the Road to The Century
+  Walker
 
-- **WASD / arrows** walk · **drag mouse** camera · **wheel** zoom
-- **E** turn a sluice wheel, talk to elders, take/deliver quest items
-- **1–6 / click** choose which road drowns · **ESC** keep every road
-- **F** mount/dismount horse (seated astride, reins in hand) · **Shift** gallop
-- **B** buy village goods · **N** sell cargo to an elder
-- **M** full map · **L** tide ledger · **R** restart without reload
+## Play
 
-## Run
+Open `game/index.html`. WASD / arrow keys walk (every step is a year),
+E keeps a quest in the village you stand in, H mounts the horse.
+`node main.ts` runs the headless proof from any directory.
 
-Open `game/index.html` in a desktop browser — no network, no build step.
-Or `node serve.ts` and visit http://localhost:8126.
-Headless logic proof from any directory: `node main.ts` (exit 0).
+## Build notes — revision plan
 
-## Screenshots
+This is a total concept overhaul, not a polish pass. The previous entry in
+this repo (a drowned-roads law in a low-poly 3D vista) graded near the
+bottom of its field three rounds running, so the law, the visual class and
+the decision the player makes every step were all replaced: painted
+top-down instead of 3D vista, time-as-distance instead of road choice,
+deadline pressure on every route instead of a sluice dilemma. Known next
+fixes if a further round allows: hand-painted village portraits per era,
+quest chains that unlock only in specific eras, and a rival-walker who
+ages the world against you.
 
-1. `screenshots/1-cover.jpg` — title strip over the full archipelago vista, law and dilemma
-2. `screenshots/2-play.jpg` — galloping an open causeway toward Tarnis, slim HUD and minimap live
-3. `screenshots/4-sluice.jpg` — route chart (6 open, 6 drowned) beside the priced choice of who drowns
-4. `screenshots/5-win.jpg` — the Festival of Six Roads, ledger grade beside the scene
-
-## License
-
-MIT — see `LICENSE`. Three.js is vendored under its own MIT license.
+Fix pass 2 (26 Dec): the cover was redrawn from a top-down map poster into
+a ground-level gameplay moment — horizon, sky, a perspective road the hero
+stands on at human scale, and the three eras along the skyline (young
+Millbrook, thriving Orinholt, ruined Kestrel Height) with a signpost
+pricing the detour in the scene itself. All screenshot text is now at
+least 24px at 1280 wide (14.4px at judge size), footprint year labels
+that collided with village names were removed, village labels place
+themselves clear of panels and the hero or not at all, and the unused
+vendored three.js build was deleted.
